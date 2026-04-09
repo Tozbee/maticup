@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MatiCup • Malá násobilka</title>
+  <style>
+    :root{
+      --bg:#f7f8fc;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#4f46e5;
+      --accent-soft:#eef2ff;
+      --good:#16a34a;
+      --good-soft:#dcfce7;
+      --bad:#dc2626;
+      --bad-soft:#fee2e2;
+      --gold:#f59e0b;
+      --shadow:0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#f9fafb 0%,#eef2ff 100%);color:var(--text)}
+    body{min-height:100vh}
+    button,input{font:inherit}
+
+    .app{
+      width:min(100%, 760px);
+      margin:0 auto;
+      padding:16px 14px 32px;
+    }
+
+    .hero, .card, .level-card, .diploma-card{
+      background:var(--card);
+      border:1px solid rgba(229,231,235,.9);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .hero{
+      padding:18px 18px 16px;
+      margin-bottom:14px;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(1.7rem, 4vw, 2.4rem);
+      line-height:1.1;
+    }
+
+    .brand-title{
+      display:flex;
+      align-items:flex-end;
+      gap:10px;
+      flex-wrap:nowrap;
+    }
+
+    .brand-icon{
+      flex:0 0 auto;
+      width:48px;
+      height:48px;
+      display:block;
+    }
+
+    .subtitle{
+      margin:0;
+      color:var(--muted);
+      line-height:1.45;
+      font-size:.98rem;
+    }
+
+    .tiny{
+      color:var(--muted);
+      font-size:.92rem;
+    }
+
+    .grid{
+      display:grid;
+      gap:12px;
+    }
+
+    .card{
+      padding:16px;
+      margin-bottom:14px;
+    }
+
+    .hud{
+      display:grid;
+      gap:10px;
+    }
+
+    .hud-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .pill{
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:10px 12px;
+      min-height:62px;
+    }
+
+    .pill strong{
+      display:block;
+      font-size:1rem;
+      margin-top:4px;
+    }
+
+    .progress-wrap{
+      margin-top:4px;
+    }
+
+    .progress-bar{
+      width:100%;
+      height:14px;
+      background:#edf2f7;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid #e5e7eb;
+    }
+
+    .progress-fill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, #6366f1, #8b5cf6);
+      transition:width .25s ease;
+    }
+
+    .question-box{
+      margin-top:14px;
+      padding:18px;
+      background:linear-gradient(180deg,#ffffff 0%,#f9fafb 100%);
+      border:1px solid var(--line);
+      border-radius:20px;
+      text-align:center;
+    }
+
+    .question{
+      font-size:clamp(2rem, 8vw, 3.4rem);
+      font-weight:800;
+      letter-spacing:.02em;
+      margin:8px 0 14px;
+    }
+
+    .answer{
+      width:min(100%, 240px);
+      text-align:center;
+      padding:14px 12px;
+      font-size:1.6rem;
+      font-weight:700;
+      border-radius:18px;
+      border:2px solid #cbd5e1;
+      outline:none;
+      transition:all .18s ease;
+      background:#fff;
+    }
+
+    .answer:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 5px rgba(79,70,229,.12);
+    }
+
+    .answer.good{
+      background:var(--good-soft);
+      border-color:var(--good);
+      color:#166534;
+    }
+
+    .answer.bad{
+      background:var(--bad-soft);
+      border-color:var(--bad);
+      color:#991b1b;
+    }
+
+    .message{
+      min-height:28px;
+      margin-top:12px;
+      font-weight:700;
+      font-size:1rem;
+    }
+
+    .message.good{color:#166534}
+    .message.bad{color:#b91c1c}
+    .message.neutral{color:var(--muted)}
+
+    .stars{
+      font-size:1.4rem;
+      letter-spacing:.12em;
+      user-select:none;
+    }
+
+    .levels-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin:12px 0 10px;
+    }
+
+    .levels{
+      display:grid;
+      gap:10px;
+    }
+
+    .level-card{
+      padding:14px;
+      display:grid;
+      gap:10px;
+      border-radius:20px;
+    }
+
+    .level-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .level-name{
+      font-size:1.02rem;
+      font-weight:800;
+      margin:0;
+    }
+
+    .level-desc{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:.92rem;
+      line-height:1.35;
+    }
+
+    .status{
+      white-space:nowrap;
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:.85rem;
+      font-weight:700;
+      border:1px solid var(--line);
+      background:#f8fafc;
+    }
+
+    .status.locked{color:#6b7280}
+    .status.open{color:#4338ca;background:#eef2ff;border-color:#c7d2fe}
+    .status.done{color:#166534;background:#ecfdf5;border-color:#bbf7d0}
+
+    .level-bottom{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .record{
+      color:#374151;
+      font-size:.92rem;
+    }
+
+    .play-btn, .secondary-btn, .danger-btn{
+      appearance:none;
+      border:none;
+      border-radius:16px;
+      padding:12px 14px;
+      font-weight:800;
+      cursor:pointer;
+      transition:transform .06s ease, opacity .2s ease, box-shadow .2s ease;
+    }
+
+    .play-btn:active, .secondary-btn:active, .danger-btn:active{transform:translateY(1px)}
+
+    .play-btn{
+      color:#fff;
+      background:linear-gradient(135deg,#4f46e5,#7c3aed);
+      box-shadow:0 8px 18px rgba(79,70,229,.25);
+    }
+
+    .play-btn[disabled]{
+      cursor:not-allowed;
+      opacity:.45;
+      box-shadow:none;
+    }
+
+    .secondary-btn{
+      background:#f8fafc;
+      color:#111827;
+      border:1px solid var(--line);
+    }
+
+    .danger-btn{
+      width:100%;
+      background:#fff1f2;
+      color:#be123c;
+      border:1px solid #fecdd3;
+      margin-top:16px;
+    }
+
+    .download-btn{
+      background:linear-gradient(135deg,#f59e0b,#f97316);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(245,158,11,.25);
+      margin-top:10px;
+    }
+
+    .diploma-preview{
+      margin-top:14px;
+      padding:12px;
+      background:#fff;
+      border:1px solid #fde68a;
+      border-radius:18px;
+      text-align:center;
+    }
+
+    .diploma-preview img{
+      display:block;
+      width:100%;
+      max-width:560px;
+      margin:10px auto 0;
+      border-radius:16px;
+      border:1px solid #f3f4f6;
+      box-shadow:var(--shadow);
+      background:#fff;
+    }
+
+    .unlock-banner, .diploma-card{
+      animation:pop .4s ease;
+    }
+
+    .unlock-banner{
+      margin-bottom:14px;
+      padding:16px;
+      border-radius:20px;
+      background:linear-gradient(135deg,#ecfeff,#eef2ff);
+      border:1px solid #c7d2fe;
+      box-shadow:var(--shadow);
+      font-weight:800;
+    }
+
+    .diploma-card{
+      padding:18px;
+      text-align:center;
+      border:2px dashed #f59e0b;
+      background:linear-gradient(180deg,#fffef7 0%, #fff7ed 100%);
+      margin-bottom:14px;
+    }
+
+    .diploma-title{
+      margin:0 0 8px;
+      font-size:1.6rem;
+    }
+
+    .diploma-text{
+      margin:0 0 10px;
+      line-height:1.45;
+      color:#4b5563;
+    }
+
+    .footer-note{
+      text-align:center;
+      color:var(--muted);
+      font-size:.88rem;
+      margin-top:12px;
+    }
+
+    @keyframes pop{
+      0%{transform:scale(.96);opacity:0}
+      100%{transform:scale(1);opacity:1}
+    }
+
+    @media (max-width: 520px){
+      .hud-row{grid-template-columns:1fr}
+      .level-top, .level-bottom{display:grid}
+      .play-btn, .secondary-btn{width:100%}
+      .question-box{padding:16px 12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1 class="brand-title">
+        <svg class="brand-icon" viewBox="0 0 80 80" aria-hidden="true">
+          <defs>
+            <linearGradient id="cupGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="35%" stop-color="#fbbf24"/>
+              <stop offset="70%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+            <linearGradient id="cupDark" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#92400e"/>
+              <stop offset="100%" stop-color="#5b2a06"/>
+            </linearGradient>
+            <linearGradient id="cupShine" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff7cc" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#fff7cc" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- symboly -->
+          <text x="17" y="23" font-size="18" font-weight="700" fill="#2563eb" transform="rotate(-22 17 23)">5</text>
+          <text x="55" y="20" font-size="16" font-weight="700" fill="#16a34a" transform="rotate(18 55 20)">3</text>
+          <text x="31" y="15" font-size="13" font-weight="700" fill="#dc2626">+</text>
+          <text x="46" y="12" font-size="13" font-weight="700" fill="#6b7280" transform="rotate(20 46 12)">×</text>
+          <text x="63" y="30" font-size="16" font-weight="700" fill="#65a30d" transform="rotate(24 63 30)">%</text>
+          <text x="13" y="34" font-size="15" font-weight="700" fill="#0f766e" transform="rotate(-20 13 34)">÷</text>
+
+          <!-- pohár -->
+          <path d="M27 22h26c0 15-5 25-13 25s-13-10-13-25z" fill="url(#cupGold)"/>
+          <path d="M29 22h22c0 3-1 6-2 9H31c-1-3-2-6-2-9z" fill="#8b4513" opacity="0.7"/>
+          <ellipse cx="40" cy="22" rx="13" ry="3.5" fill="#fde68a"/>
+          <ellipse cx="40" cy="22.4" rx="11.5" ry="2.1" fill="#7c3f12"/>
+          <path d="M31 47h18l-2 6H33z" fill="url(#cupGold)"/>
+          <rect x="30" y="53" width="20" height="5" rx="1.5" fill="url(#cupGold)"/>
+          <ellipse cx="40" cy="58" rx="16" ry="4" fill="url(#cupDark)"/>
+          <path d="M34 26c-1 7 0 15 2 19c-5-3-7-10-7-19z" fill="url(#cupShine)"/>
+
+          <!-- ucha -->
+          <path d="M27 24c-6 0-10 3-10 9c0 6 4 10 10 10" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M53 24c6 0 10 3 10 9c0 6-4 10-10 10" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>
+        <span>MatiCup • Malá násobilka</span>
+      </h1>
+      <p class="subtitle">Trénuj po levelech, sbírej hvězdičky ⭐ a zkus překonat své rekordy. Odpověď potvrď klávesou <strong>Enter</strong>.</p>
+    </section>
+
+    <div id="unlockBanner"></div>
+    <div id="diplomaMount"></div>
+
+    <section id="gameCard" class="card" hidden>
+      <div class="hud">
+        <div class="hud-row">
+          <div class="pill">
+            <div class="tiny">Level</div>
+            <strong id="hudLevel">–</strong>
+          </div>
+          <div class="pill">
+            <div class="tiny">Rekord</div>
+            <strong id="hudRecord">–</strong>
+          </div>
+        </div>
+        <div class="hud-row">
+          <div class="pill">
+            <div class="tiny" id="hudMetricLabel">Postup</div>
+            <strong id="hudMetricValue">0 / 0</strong>
+          </div>
+          <div class="pill">
+            <div class="tiny">Hvězdičky</div>
+            <strong class="stars" id="hudStars">☆☆☆</strong>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="tiny" style="margin-bottom:6px;">Postup levelem</div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <div id="questionPrompt" class="tiny">Vypočítej</div>
+        <div id="question" class="question">2 · 3 =</div>
+        <input id="answerInput" class="answer" inputmode="numeric" autocomplete="off" placeholder="?" />
+        <div id="message" class="message neutral">Napiš výsledek a stiskni Enter.</div>
+      </div>
+
+      <div style="display:grid; gap:10px; margin-top:14px;">
+        <button id="backBtn" class="secondary-btn" type="button">← Zpět na levely</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="levels-header">
+        <h2 style="margin:0;font-size:1.25rem;">🎯 Levely</h2>
+        <div class="tiny">Postup se ukládá v tomto zařízení.</div>
+      </div>
+      <div id="levelsList" class="levels"></div>
+      <button id="resetBtn" class="danger-btn" type="button">Resetovat rekordy a postup</button>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "mala_nasobilka_v1";
+
+    const PRAISES = ["Skvěle! 🎉", "Výborně! 🌟", "Jen tak dál! 🚀", "Paráda! 😄", "Máš to! 👏"];
+    const RETRY_MESSAGES = ["Zkus to znovu. 🙂", "Nevadí, oprav to. 💪", "Ještě jednou. ✏️"];
+
+    const levels = [
+      { id:1, type:"single", n:2, title:"Level 1", subtitle:"Násobilka čísla 2" },
+      { id:2, type:"single", n:3, title:"Level 2", subtitle:"Násobilka čísla 3" },
+      { id:3, type:"review", maxN:3, title:"Level 3", subtitle:"Opakování násobilky 2 a 3" },
+      { id:4, type:"single", n:4, title:"Level 4", subtitle:"Násobilka čísla 4" },
+      { id:5, type:"review", maxN:4, title:"Level 5", subtitle:"Opakování násobilky 2 až 4" },
+      { id:6, type:"single", n:5, title:"Level 6", subtitle:"Násobilka čísla 5" },
+      { id:7, type:"review", maxN:5, title:"Level 7", subtitle:"Opakování násobilky 2 až 5" },
+      { id:8, type:"single", n:6, title:"Level 8", subtitle:"Násobilka čísla 6" },
+      { id:9, type:"review", maxN:6, title:"Level 9", subtitle:"Opakování násobilky 2 až 6" },
+      { id:10, type:"single", n:7, title:"Level 10", subtitle:"Násobilka čísla 7" },
+      { id:11, type:"review", maxN:7, title:"Level 11", subtitle:"Opakování násobilky 2 až 7" },
+      { id:12, type:"single", n:8, title:"Level 12", subtitle:"Násobilka čísla 8" },
+      { id:13, type:"review", maxN:8, title:"Level 13", subtitle:"Opakování násobilky 2 až 8" },
+      { id:14, type:"single", n:9, title:"Level 14", subtitle:"Násobilka čísla 9" },
+      { id:15, type:"review", maxN:9, title:"Level 15", subtitle:"Opakování násobilky 2 až 9" },
+      { id:16, type:"single", n:10, title:"Level 16", subtitle:"Násobilka čísla 10" },
+      { id:17, type:"review", maxN:10, title:"Level 17", subtitle:"Opakování násobilky 2 až 10" }
+    ];
+
+    const defaultState = () => ({
+      unlocked: 1,
+      finished: [],
+      bests: {}
+    });
+
+    let state = loadState();
+    let activeLevel = null;
+    let session = null;
+    let audioCtx = null;
+
+    const levelsList = document.getElementById("levelsList");
+    const gameCard = document.getElementById("gameCard");
+    const questionEl = document.getElementById("question");
+    const questionPrompt = document.getElementById("questionPrompt");
+    const answerInput = document.getElementById("answerInput");
+    const messageEl = document.getElementById("message");
+    const progressFill = document.getElementById("progressFill");
+    const hudLevel = document.getElementById("hudLevel");
+    const hudRecord = document.getElementById("hudRecord");
+    const hudMetricLabel = document.getElementById("hudMetricLabel");
+    const hudMetricValue = document.getElementById("hudMetricValue");
+    const hudStars = document.getElementById("hudStars");
+    const unlockBanner = document.getElementById("unlockBanner");
+    const diplomaMount = document.getElementById("diplomaMount");
+
+    function loadState(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if(!saved) return defaultState();
+        return {
+          unlocked: saved.unlocked || 1,
+          finished: Array.isArray(saved.finished) ? saved.finished : [],
+          bests: saved.bests || {}
+        };
+      }catch{
+        return defaultState();
+      }
+    }
+
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function singlePool(n){
+      const arr = [];
+      for(let i=0;i<=10;i++) arr.push({ a:i, b:n, id:`${i}x${n}_left` });
+      for(let i=0;i<=10;i++) arr.push({ a:n, b:i, id:`${n}x${i}_right` });
+      return arr;
+    }
+
+    function reviewPool(maxN){
+      const arr = [];
+      for(let n=2;n<=maxN;n++){
+        for(let i=0;i<=10;i++) arr.push({ a:i, b:n, id:`${i}x${n}_left_n${n}` });
+        for(let i=0;i<=10;i++) arr.push({ a:n, b:i, id:`${n}x${i}_right_n${n}` });
+      }
+      return arr;
+    }
+
+    function shuffle(arr){
+      const a = [...arr];
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function fmtTime(ms){
+      const total = Math.max(0, Math.round(ms/1000));
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2,"0")}`;
+    }
+
+    function fmtRecord(level){
+      const best = state.bests[level.id];
+      if(best == null) return "Zatím bez rekordu";
+      if(level.type === "single"){
+        return `⏱️ ${fmtTime(best)}`;
+      }
+      return `🎯 ${best} / 20`;
+    }
+
+    function starsForLevel(level, value){
+      if(level.type === "single"){
+        return "⭐⭐⭐";
+      }
+      if(value >= 20) return "⭐⭐⭐";
+      if(value >= 16) return "⭐⭐☆";
+      if(value >= 10) return "⭐☆☆";
+      return "☆☆☆";
+    }
+
+    function renderLevels(){
+      levelsList.innerHTML = "";
+      levels.forEach(level => {
+        const unlocked = level.id <= state.unlocked;
+        const finished = state.finished.includes(level.id);
+        const statusClass = !unlocked ? "locked" : (finished ? "done" : "open");
+        const statusText = !unlocked ? "🔒 Zamčeno" : (finished ? "✅ Splněno" : "🟣 Odemčeno");
+
+        const card = document.createElement("article");
+        card.className = "level-card";
+        card.innerHTML = `
+          <div class="level-top">
+            <div>
+              <h3 class="level-name">${level.title}</h3>
+              <p class="level-desc">${level.subtitle}</p>
+            </div>
+            <div class="status ${statusClass}">${statusText}</div>
+          </div>
+          <div class="level-bottom">
+            <div class="record">${fmtRecord(level)}</div>
+            <button class="play-btn" ${unlocked ? "" : "disabled"} data-level="${level.id}">Hrát</button>
+          </div>
+        `;
+        levelsList.appendChild(card);
+      });
+
+      document.querySelectorAll(".play-btn[data-level]").forEach(btn => {
+        btn.addEventListener("click", () => startLevel(Number(btn.dataset.level)));
+      });
+
+      renderDiploma();
+    }
+
+
+    function getSingleLevelTimes(){
+      return levels
+        .filter(level => level.type === "single" && typeof state.bests[level.id] === "number")
+        .map(level => ({ level, value: state.bests[level.id] }));
+    }
+
+    function getReviewLevelScores(){
+      return levels
+        .filter(level => level.type === "review" && typeof state.bests[level.id] === "number")
+        .map(level => ({ level, score: state.bests[level.id], errors: 20 - state.bests[level.id] }));
+    }
+
+    function getDiplomaStats(){
+      const singleTimes = getSingleLevelTimes();
+      const reviewScores = getReviewLevelScores();
+
+      const fastest = singleTimes.length
+        ? singleTimes.reduce((best, item) => item.value < best.value ? item : best)
+        : null;
+
+      const slowest = singleTimes.length
+        ? singleTimes.reduce((worst, item) => item.value > worst.value ? item : worst)
+        : null;
+
+      const mostErrors = reviewScores.length
+        ? reviewScores.reduce((worst, item) => item.errors > worst.errors ? item : worst)
+        : null;
+
+      const totalTimeMs = singleTimes.reduce((sum, item) => sum + item.value, 0);
+
+      return { fastest, slowest, mostErrors, totalTimeMs };
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+      const words = text.split(" ");
+      let line = "";
+      for(let i = 0; i < words.length; i++){
+        const testLine = line + words[i] + " ";
+        const width = ctx.measureText(testLine).width;
+        if(width > maxWidth && i > 0){
+          ctx.fillText(line.trim(), x, y);
+          line = words[i] + " ";
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, y);
+    }
+
+    function showDiplomaImage(){
+      const stats = getDiplomaStats();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1400;
+      canvas.height = 900;
+      const ctx = canvas.getContext("2d");
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, "#fffef7");
+      gradient.addColorStop(1, "#fff7ed");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 8;
+      ctx.setLineDash([18, 14]);
+      ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#1f2937";
+      ctx.textAlign = "center";
+      ctx.font = "72px sans-serif";
+      ctx.fillText("🏆", canvas.width / 2, 145);
+      ctx.font = "bold 52px sans-serif";
+      ctx.fillText("Mistrovský diplom", canvas.width / 2, 230);
+      ctx.font = "32px sans-serif";
+      ctx.fillText("Dokázal(a) jsi projít všechny levely malé násobilky až do 10.", canvas.width / 2, 305);
+      ctx.fillText("To je velký úspěch!", canvas.width / 2, 350);
+
+      ctx.textAlign = "left";
+      ctx.font = "28px sans-serif";
+      const lines = [
+        `⚡ Nejrychlejší level: ${stats.fastest ? `${stats.fastest.level.title} (${stats.fastest.level.subtitle}) – ${fmtTime(stats.fastest.value)}` : "—"}`,
+        `🐢 Nejpomalejší level: ${stats.slowest ? `${stats.slowest.level.title} (${stats.slowest.level.subtitle}) – ${fmtTime(stats.slowest.value)}` : "—"}`,
+        `❗ Nejvíce chyb v opakování: ${stats.mostErrors ? `${stats.mostErrors.level.title} (${stats.mostErrors.level.subtitle}) – ${stats.mostErrors.errors} chyb` : "—"}`,
+        `⏱️ Celková doba řešení levelů: ${fmtTime(stats.totalTimeMs)}`
+      ];
+
+      let y = 480;
+      for(const line of lines){
+        wrapText(ctx, line, 150, y, 1100, 42);
+        y += 70;
+      }
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText("Gratulujeme k dokončení celé cesty malou násobilkou!", canvas.width / 2, 820);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      const existing = document.getElementById("diplomaPreview");
+      if(existing) existing.remove();
+
+      const preview = document.createElement("div");
+      preview.id = "diplomaPreview";
+      preview.className = "diploma-preview";
+      preview.innerHTML = `
+        <div style="font-weight:800;">Hotovo. Tohle je tvůj diplom.</div>
+        <div class="tiny" style="margin-top:6px;">
+          Na mobilu podrž prst na obrázku a ulož ho. Na počítači klikni pravým tlačítkem a vyber uložení obrázku.
+        </div>
+        <img src="${dataUrl}" alt="Mistrovský diplom" />
+      `;
+
+      const card = document.querySelector(".diploma-card");
+      card.appendChild(preview);
+      preview.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderDiploma(){
+      const doneAll = state.finished.includes(17);
+      diplomaMount.innerHTML = "";
+      if(!doneAll) return;
+
+      const stats = getDiplomaStats();
+      const div = document.createElement("section");
+      div.className = "diploma-card";
+      div.innerHTML = `
+        <div style="font-size:2.4rem; margin-bottom:6px;">🏆</div>
+        <h2 class="diploma-title">Mistrovský diplom</h2>
+        <p class="diploma-text">Dokázal(a) jsi projít všechny levely malé násobilky až do 10. To je velký úspěch!</p>
+        <div style="text-align:left; max-width:560px; margin:12px auto 0; color:#374151; line-height:1.6;">
+          <div>⚡ <strong>Nejrychlejší level:</strong> ${stats.fastest ? `${stats.fastest.level.title} – ${stats.fastest.level.subtitle} · ${fmtTime(stats.fastest.value)}` : "—"}</div>
+          <div>🐢 <strong>Nejpomalejší level:</strong> ${stats.slowest ? `${stats.slowest.level.title} – ${stats.slowest.level.subtitle} · ${fmtTime(stats.slowest.value)}` : "—"}</div>
+          <div>❗ <strong>Nejvíce chyb v opakování:</strong> ${stats.mostErrors ? `${stats.mostErrors.level.title} – ${stats.mostErrors.level.subtitle} · ${stats.mostErrors.errors} chyb` : "—"}</div>
+          <div>⏱️ <strong>Celková doba řešení levelů:</strong> ${fmtTime(stats.totalTimeMs)}</div>
+        </div>
+        <button id="downloadDiplomaBtn" class="play-btn download-btn" type="button">ZOBRAZIT DIPLOM</button>
+      `;
+      diplomaMount.appendChild(div);
+      document.getElementById("downloadDiplomaBtn")?.addEventListener("click", () => {
+        showDiplomaImage();
+      });
+    }
+
+    function startLevel(levelId){
+      activeLevel = levels.find(l => l.id === levelId);
+      if(!activeLevel || levelId > state.unlocked) return;
+
+      if(activeLevel.type === "single"){
+        const pool = singlePool(activeLevel.n);
+        session = {
+          levelId,
+          type:"single",
+          total: pool.length,
+          pool,
+          remaining: shuffle(pool),
+          answered: new Set(),
+          current: null,
+          startTime: performance.now(),
+          streakStartTime: performance.now(),
+          elapsed: 0
+        };
+      }else{
+        const chosen = shuffle(reviewPool(activeLevel.maxN)).slice(0, 20);
+        session = {
+          levelId,
+          type:"review",
+          total: 20,
+          questions: chosen,
+          index: 0,
+          errors: 0,
+          correct: 0,
+          current: chosen[0]
+        };
+      }
+
+      gameCard.hidden = false;
+      unlockBanner.innerHTML = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      updateHud();
+      nextQuestion(true);
+      setTimeout(() => answerInput.focus(), 80);
+    }
+
+    function updateHud(){
+      if(!activeLevel || !session) return;
+      hudLevel.textContent = `${activeLevel.title} · ${activeLevel.subtitle}`;
+      hudRecord.textContent = fmtRecord(activeLevel);
+
+      if(session.type === "single"){
+        const done = session.answered.size;
+        hudMetricLabel.textContent = "Čas běhu bez chyby";
+        hudMetricValue.textContent = `${done} / ${session.total} · ${fmtTime(performance.now() - session.streakStartTime)}`;
+        progressFill.style.width = `${(done / session.total) * 100}%`;
+        hudStars.textContent = done === session.total ? "⭐⭐⭐" : `${"⭐".repeat(Math.min(3, Math.max(1, Math.ceil((done / session.total) * 3))))}${"☆".repeat(3 - Math.min(3, Math.max(1, Math.ceil((done / session.total) * 3))))}`;
+      }else{
+        hudMetricLabel.textContent = "Správně / chyby";
+        hudMetricValue.textContent = `${session.correct} / ${session.errors}`;
+        progressFill.style.width = `${(session.index / session.total) * 100}%`;
+        hudStars.textContent = starsForLevel(activeLevel, session.correct);
+      }
+    }
+
+    function questionLabel(pair){
+      return `${pair.a} · ${pair.b} =`;
+    }
+
+    function nextQuestion(initial = false){
+      if(!session) return;
+
+      if(session.type === "single"){
+        if(session.answered.size >= session.total){
+          finishSingleLevel();
+          return;
+        }
+        if(!initial || !session.current){
+          const remainingPool = session.pool.filter(item => !session.answered.has(item.id));
+          let candidates = shuffle(remainingPool);
+          if(session.current && candidates.length > 1){
+            const prevId = session.current.id;
+            candidates = [...candidates.filter(item => item.id !== prevId), ...candidates.filter(item => item.id === prevId)];
+          }
+          session.current = candidates[0];
+        }
+      }else{
+        if(session.index >= session.total){
+          finishReviewLevel();
+          return;
+        }
+        if(!initial){
+          session.current = session.questions[session.index];
+        }
+      }
+
+      questionPrompt.hidden = false;
+      questionEl.textContent = questionLabel(session.current);
+      answerInput.hidden = false;
+      messageEl.hidden = false;
+      answerInput.value = "";
+      answerInput.classList.remove("good","bad");
+      messageEl.className = "message neutral";
+      messageEl.textContent = "Napiš výsledek a stiskni Enter.";
+      updateHud();
+      answerInput.focus();
+    }
+
+    function ensureAudio(){
+      if(!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if(audioCtx.state === "suspended"){
+        audioCtx.resume();
+      }
+    }
+
+    function beep(kind){
+      try{
+        ensureAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = "sine";
+        osc.frequency.value = kind === "good" ? 660 : 240;
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.03, audioCtx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (kind === "good" ? 0.12 : 0.18));
+        osc.start();
+        osc.stop(audioCtx.currentTime + (kind === "good" ? 0.12 : 0.18));
+      }catch{}
+    }
+
+    function submitAnswer(){
+      if(!session || !activeLevel) return;
+      const raw = answerInput.value.trim();
+      if(raw === "") return;
+      const num = Number(raw);
+      if(!Number.isFinite(num)) return;
+
+      const { a, b } = session.current;
+      const correct = a * b === num;
+
+      if(session.type === "single"){
+        handleSingleAnswer(correct, a, b);
+      }else{
+        handleReviewAnswer(correct);
+      }
+    }
+
+    function handleSingleAnswer(correct, a, b){
+      if(correct){
+        beep("good");
+        answerInput.classList.remove("bad");
+        answerInput.classList.add("good");
+        messageEl.className = "message good";
+        messageEl.textContent = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+        session.answered.add(session.current.id);
+        updateHud();
+        setTimeout(() => {
+          nextQuestion();
+        }, 1000);
+      }else{
+        beep("bad");
+        answerInput.classList.remove("good");
+        answerInput.classList.add("bad");
+        messageEl.className = "message bad";
+        messageEl.textContent = RETRY_MESSAGES[Math.floor(Math.random() * RETRY_MESSAGES.length)];
+        session.answered = new Set();
+        session.streakStartTime = performance.now();
+        updateHud();
+        setTimeout(() => {
+          answerInput.value = "";
+          answerInput.classList.remove("bad");
+          messageEl.className = "message neutral";
+          messageEl.textContent = "Zkus stejný příklad ještě jednou.";
+          updateHud();
+          answerInput.focus();
+        }, 1000);
+      }
+    }
+
+    function handleReviewAnswer(correct){
+      const strictFinalReview = activeLevel.id === 17;
+
+      if(correct){
+        beep("good");
+        session.correct += 1;
+        answerInput.classList.remove("bad");
+        answerInput.classList.add("good");
+        messageEl.className = "message good";
+        messageEl.textContent = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+        session.index += 1;
+      }else{
+        beep("bad");
+        session.errors += 1;
+        answerInput.classList.remove("good");
+        answerInput.classList.add("bad");
+        messageEl.className = "message bad";
+        messageEl.textContent = strictFinalReview ? "Chyba. Začínáš znovu od začátku. 💪" : RETRY_MESSAGES[Math.floor(Math.random() * RETRY_MESSAGES.length)];
+        if(strictFinalReview){
+          session.correct = 0;
+          session.index = 0;
+          session.questions = shuffle(reviewPool(activeLevel.maxN)).slice(0, 20);
+        }else{
+          session.index += 1;
+        }
+      }
+
+      updateHud();
+
+      setTimeout(() => {
+        nextQuestion();
+      }, 1000);
+    }
+
+    function finishSingleLevel(){
+      const elapsed = performance.now() - session.streakStartTime;
+      const best = state.bests[activeLevel.id];
+      if(best == null || elapsed < best){
+        state.bests[activeLevel.id] = elapsed;
+      }
+      markFinishedAndUnlock();
+      saveState();
+
+      questionPrompt.hidden = true;
+      questionEl.textContent = "Hotovo! 🎉";
+      answerInput.hidden = true;
+      answerInput.value = "";
+      answerInput.classList.remove("good","bad");
+      answerInput.blur();
+      hudStars.textContent = "⭐⭐⭐";
+      messageEl.hidden = false;
+      messageEl.className = "message good";
+      messageEl.textContent = `Skvěle! Čas: ${fmtTime(elapsed)}.`;
+
+      renderLevels();
+    }
+
+    function finishReviewLevel(){
+      const score = session.correct;
+      const best = state.bests[activeLevel.id];
+      if(best == null || score > best){
+        state.bests[activeLevel.id] = score;
+      }
+      markFinishedAndUnlock();
+      saveState();
+
+      questionPrompt.hidden = true;
+      questionEl.textContent = "Hotovo! 🎉";
+      answerInput.hidden = true;
+      answerInput.value = "";
+      answerInput.classList.remove("good","bad");
+      answerInput.blur();
+      hudStars.textContent = starsForLevel(activeLevel, score);
+      progressFill.style.width = "100%";
+      hudMetricValue.textContent = `${score} / ${session.errors}`;
+      messageEl.hidden = false;
+      messageEl.className = "message good";
+      messageEl.textContent = `Výsledek: ${score} z 20 správně. Chyby: ${session.errors}.`;
+
+      renderLevels();
+    }
+
+    function markFinishedAndUnlock(){
+      if(!state.finished.includes(activeLevel.id)){
+        state.finished.push(activeLevel.id);
+      }
+      const next = activeLevel.id + 1;
+      if(next <= levels.length && state.unlocked < next){
+        state.unlocked = next;
+        showUnlockBanner(next);
+      }else if(activeLevel.id === levels.length){
+        showUnlockBanner("diploma");
+      }
+    }
+
+    function showUnlockBanner(nextLevel){
+      if(nextLevel === "diploma"){
+        unlockBanner.innerHTML = `<div class="unlock-banner">🏆 Dokončil(a) jsi všechny levely a odemkl(a) jsi mistrovský diplom!</div>`;
+        return;
+      }
+      const lvl = levels.find(l => l.id === nextLevel);
+      if(!lvl) return;
+      unlockBanner.innerHTML = `<div class="unlock-banner">🔓 Odemčen ${lvl.title}: ${lvl.subtitle}</div>`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      gameCard.hidden = true;
+      activeLevel = null;
+      session = null;
+    });
+
+    answerInput.addEventListener("keydown", (e) => {
+      if(e.key === "Enter"){
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      const ok = confirm("Opravdu chceš smazat všechny rekordy a celý postup?");
+      if(!ok) return;
+      state = defaultState();
+      saveState();
+      activeLevel = null;
+      session = null;
+      gameCard.hidden = true;
+      unlockBanner.innerHTML = "";
+      renderLevels();
+    });
+
+    setInterval(() => {
+      if(session && session.type === "single" && !gameCard.hidden){
+        updateHud();
+      }
+    }, 300);
+
+    renderLevels();
+  </script>
+</body>
+</html>
